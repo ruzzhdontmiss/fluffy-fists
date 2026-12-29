@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLUFFY FISTS — Bear Tekken 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- 3D Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Main Menu / Title Overlay -->
+    <div id="screen-menu" class="overlay active">
+      <div class="menu-card">
+        <div class="logo-badge">ARCADE 3D FIGHTER</div>
+        <h1 class="game-title">
+          <span class="title-fluffy">FLUFFY</span>
+          <span class="title-fists">FISTS</span>
+        </h1>
+        <p class="subtitle">Cute Bears • 5 Tekken Moves • 1v1 Arena</p>
+
+        <div class="mode-grid">
+          <button class="mode-btn primary" data-mode="1p">
+            <span class="mode-icon">🐼</span>
+            <span class="mode-label">1P vs CPU</span>
+            <span class="mode-desc">Battle smart AI bears</span>
+          </button>
+          <button class="mode-btn" data-mode="2p">
+            <span class="mode-icon">🥊</span>
+            <span class="mode-label">2P Local 1v1</span>
+            <span class="mode-desc">Same keyboard versus</span>
+          </button>
+          <button class="mode-btn" data-mode="coop">
+            <span class="mode-icon">⭐</span>
+            <span class="mode-label">Arcade Survival</span>
+            <span class="mode-desc">Gauntlet of 7 challengers</span>
+          </button>
+          <button class="mode-btn disabled" id="btn-online" title="Coming in next update!">
+            <span class="mode-icon">🌐</span>
+            <span class="mode-label">Online 1v1</span>
+            <span class="mode-desc">Coming Soon!</span>
+          </button>
+        </div>
+
+        <div class="difficulty-row" id="difficulty-row">
+          <span class="diff-label">CPU Level:</span>
+          <button class="diff-pill" data-diff="easy">Cub (Easy)</button>
+          <button class="diff-pill active" data-diff="normal">Grizzly (Normal)</button>
+          <button class="diff-pill" data-diff="hard">Master (Hard)</button>
+        </div>
+
+        <div class="menu-footer">
+          <button id="btn-controls-menu" class="ghost-btn">📖 Move List & Controls</button>
+          <button id="btn-mute-menu" class="ghost-btn">🔊 Sound: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Character Select Overlay -->
+    <div id="screen-select" class="overlay">
+      <div class="select-header">
+        <button id="btn-back-menu" class="ghost-btn small">← Back</button>
+        <h2>CHOOSE YOUR FLUFFY FIGHTER</h2>
+        <div class="stage-picker">
+          <span>Stage:</span>
+          <button class="stage-pill active" data-stage="sakura">🌸 Sakura Dojo</button>
+          <button class="stage-pill" data-stage="bamboo">🎋 Bamboo Peak</button>
+          <button class="stage-pill" data-stage="starlight">🌙 Starlight Ring</button>
+        </div>
+      </div>
+
+      <div class="select-body">
+        <!-- P1 Preview Card -->
+        <div class="fighter-preview-panel p1">
+          <div class="player-tag p1">PLAYER 1</div>
+          <div class="preview-info">
+            <h3 id="p1-sel-name">Bao</h3>
+            <p id="p1-sel-title" class="fighter-title">Bamboo Panda</p>
+            <div class="stat-bars">
+              <div class="stat-row"><span>Power</span><div class="bar"><div id="p1-stat-pwr"></div></div></div>
+              <div class="stat-row"><span>Speed</span><div class="bar"><div id="p1-stat-spd"></div></div></div>
+              <div class="stat-row"><span>Fluff</span><div class="bar"><div id="p1-stat-flf"></div></div></div>
+            </div>
+            <p id="p1-sel-special" class="special-note"></p>
+          </div>
+        </div>
+
+        <!-- Center Roster Grid -->
+        <div class="roster-center">
+          <div class="select-hint" id="select-hint">Pick Player 1 & Player 2 fighters!</div>
+          <div id="roster-grid" class="roster-grid"></div>
+          <button id="btn-fight-start" class="fight-cta">FIGHT! 🥊</button>
+        </div>
+
+        <!-- P2 Preview Card -->
+        <div class="fighter-preview-panel p2">
+          <div class="player-tag p2" id="p2-tag">CPU</div>
+          <div class="preview-info">
+            <h3 id="p2-sel-name">Barnaby</h3>
+            <p id="p2-sel-title" class="fighter-title">Honey Grizzly</p>
+            <div class="stat-bars">
+              <div class="stat-row"><span>Power</span><div class="bar"><div id="p2-stat-pwr"></div></div></div>
+              <div class="stat-row"><span>Speed</span><div class="bar"><div id="p2-stat-spd"></div></div></div>
+              <div class="stat-row"><span>Fluff</span><div class="bar"><div id="p2-stat-flf"></div></div></div>
+            </div>
+            <p id="p2-sel-special" class="special-note"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game Tekken HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <!-- P1 Health -->
+        <div class="hud-fighter p1">
+          <div class="hud-name-row">
+            <span class="hud-name" id="hud-p1-name">BAO</span>
+            <div class="round-gems" id="hud-p1-gems">
+              <span class="gem"></span><span class="gem"></span>
+            </div>
+          </div>
+          <div class="health-track">
+            <div class="health-trail" id="hud-p1-trail"></div>
+            <div class="health-fill" id="hud-p1-hp"></div>
+          </div>
+          <div class="super-track">
+            <div class="super-fill" id="hud-p1-super"></div>
+            <span class="super-label" id="hud-p1-super-txt">SUPER 0%</span>
+          </div>
+        </div>
+
+        <!-- Timer & Round -->
+        <div class="hud-center">
+          <div class="round-badge" id="hud-round">ROUND 1</div>
+          <div class="timer-box" id="hud-timer">60</div>
+        </div>
+
+        <!-- P2 Health -->
+        <div class="hud-fighter p2">
+          <div class="hud-name-row">
+            <div class="round-gems" id="hud-p2-gems">
+              <span class="gem"></span><span class="gem"></span>
+            </div>
+            <span class="hud-name" id="hud-p2-name">BARNABY</span>
+          </div>
+          <div class="health-track">
+            <div class="health-trail" id="hud-p2-trail"></div>
+            <div class="health-fill" id="hud-p2-hp"></div>
+          </div>
+          <div class="super-track">
+            <div class="super-fill" id="hud-p2-super"></div>
+            <span class="super-label" id="hud-p2-super-txt">SUPER 0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combo Counters -->
+      <div class="combo-box p1" id="combo-p1"><span class="combo-num">0</span> HIT COMBO!</div>
+      <div class="combo-box p2" id="combo-p2"><span class="combo-num">0</span> HIT COMBO!</div>
+
+      <!-- Floating Announcer Banner -->
+      <div id="announcer" class="announcer hidden">ROUND 1</div>
+
+      <!-- Bottom Quick Controls Bar -->
+      <div class="hud-bottom-bar">
+        <div class="controls-strip">
+          <span><b>P1:</b> A/D Move • W Jump • S Guard • <b>J</b> Jab • <b>K</b> Kick • <b>U</b> Flying Punch • <b>I</b> Uppercut • <b>O</b> Super Slam</span>
+          <span id="p2-controls-hint" class="hidden"><b>P2:</b> ←/→ Move • ↑ Jump • ↓ Guard • <b>1</b> Jab • <b>2</b> Kick • <b>4</b> Flying • <b>5</b> Upper • <b>6</b> Super</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-hud-moves" class="hud-mini-btn">Moves (?)</button>
+          <button id="btn-hud-pause" class="hud-mini-btn">Pause (Esc)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Match Over Overlay -->
+    <div id="screen-victory" class="overlay">
+      <div class="victory-card">
+        <div class="victory-crown">👑</div>
+        <h2 id="victory-winner">BAO WINS!</h2>
+        <p id="victory-sub">Fluffy Champion of the Arena</p>
+        <div class="victory-actions">
+          <button id="btn-rematch" class="fight-cta">Rematch! 🥊</button>
+          <button id="btn-next-arcade" class="fight-cta hidden">Next Challenger →</button>
+          <button id="btn-change-fighters" class="ghost-btn">Change Fighters</button>
+          <button id="btn-victory-menu" class="ghost-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Move List & Controls Modal -->
+    <div id="modal-moves" class="overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>🥊 5 TEKKEN MOVES & CONTROLS</h3>
+          <button id="btn-close-moves" class="ghost-btn small">✕ Close</button>
+        </div>
+        <div class="moves-list">
+          <div class="move-item">
+            <span class="move-key">J / Num1</span>
+            <div><strong>1. Paw Jab Combo</strong><p>Fast 1-2 fluffy punch! Great for starting combos.</p></div>
+          </div>
+          <div class="move-item">
+            <span class="move-key">K / Num2</span>
+            <div><strong>2. Spinning Fluffy Kick</strong><p>Sweeping roundhouse kick with big knockback.</p></div>
+          </div>
+          <div class="move-item">
+            <span class="move-key">U / Num4</span>
+            <div><strong>3. Flying Bear Punch</strong><p>Rocket forward through the air with a super boop!</p></div>
+          </div>
+          <div class="move-item">
+            <span class="move-key">I / Num5</span>
+            <div><strong>4. Skyward Uppercut</strong><p>Launches the opponent high into the air for juggles!</p></div>
+          </div>
+          <div class="move-item">
+            <span class="move-key">O / Num6</span>
+            <div><strong>5. Starlight Bear Slam (Super)</strong><p>Needs 100% Super (or charged) — leap & rainbow shockwave!</p></div>
+          </div>
+          <div class="move-item">
+            <span class="move-key">S / ↓ | L / Num3</span>
+            <div><strong>Guard & Dash</strong><p>Hold Down/S to shield-block. Press L / Num3 (or double-tap) to dash!</p></div>
+          </div>
+        </div>
+        <div class="modal-footer" id="pause-extra-btns">
+          <button id="btn-resume-game" class="fight-cta small">Resume Fight</button>
+          <button id="btn-quit-match" class="ghost-btn">Quit to Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
